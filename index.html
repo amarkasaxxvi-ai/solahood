@@ -60,16 +60,41 @@
   .btn-ghost.active{ color:var(--accent-gold); border-color:var(--accent-gold-dim); }
 
   /* ===== PRESET BAR ===== */
-  nav.preset-bar{ display:flex; gap:8px; padding:10px 20px; background:var(--bg-void); border-bottom:1px solid var(--border-subtle); overflow-x:auto; }
+  nav.preset-bar{ display:flex; align-items:center; gap:8px; padding:10px 20px; background:var(--bg-void); border-bottom:1px solid var(--border-subtle); overflow-x:auto; }
   .preset-chip{
     background:var(--bg-surface); border:1px solid var(--border-subtle); color:var(--text-secondary);
     padding:8px 14px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.04em; white-space:nowrap;
   }
   .preset-chip:hover{ border-color:var(--border-strong); color:var(--text-primary); }
   .preset-chip.active{ background:var(--accent-gold); color:#15130a; border-color:var(--accent-gold); }
+  .view-toggle{ display:flex; gap:4px; background:var(--bg-raised); border:1px solid var(--border-subtle); border-radius:999px; padding:3px; flex-shrink:0; }
+  .view-chip{ background:transparent; border:none; color:var(--text-secondary); padding:7px 13px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.03em; white-space:nowrap; }
+  .view-chip:hover{ color:var(--text-primary); }
+  .view-chip.active{ background:var(--neg); color:#1a0a0a; }
+  .view-chip.active:nth-child(2){ background:var(--text-secondary); color:#0a0a0c; }
+  .preset-bar-divider{ width:1px; height:20px; background:var(--border-subtle); flex-shrink:0; }
+  .live-status-pill{ display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11px; color:var(--text-secondary); background:var(--bg-raised); border:1px solid var(--border-subtle); padding:6px 10px; border-radius:999px; }
+  .dot-live{ animation:live-pulse 1.4s ease-in-out infinite; }
+  @keyframes live-pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(61,220,132,.55); } 50%{ box-shadow:0 0 0 5px rgba(61,220,132,0); } }
 
-  /* ===== MAIN / GRID ===== */
+  /* ===== MAIN / GRID / LIVE FEED ===== */
   main{ flex:1; overflow:auto; padding:0 20px 24px; }
+  #live-feed[hidden], #token-grid[hidden]{ display:none; }
+  .live-feed-list{ display:flex; flex-direction:column; gap:8px; margin-top:12px; max-width:720px; }
+  .live-card{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--bg-surface);
+    border:1px solid var(--border-subtle); border-left:3px solid var(--chain-solana); border-radius:var(--radius);
+    padding:12px 14px; animation:live-card-in .35s ease-out;
+  }
+  @keyframes live-card-in{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:translateY(0); } }
+  .live-card-main{ display:flex; flex-direction:column; gap:2px; min-width:90px; }
+  .live-card-symbol{ font-family:var(--font-mono); font-weight:800; font-size:13.5px; color:var(--text-primary); }
+  .live-card-name{ font-size:10.5px; color:var(--text-tertiary); }
+  .live-card-meta{ display:flex; gap:14px; font-family:var(--font-mono); font-size:10.5px; color:var(--text-secondary); flex:1; flex-wrap:wrap; }
+  .live-card-age{ color:var(--text-tertiary); margin-left:auto; }
+  .cell-spark{ padding:4px !important; }
+  .sparkline{ width:64px; height:22px; display:block; }
+  .spark-empty{ color:var(--text-tertiary); font-size:11px; }
   table.data-grid{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-variant-numeric:tabular-nums; margin-top:12px; }
   .data-grid thead th{
     position:sticky; top:0; background:var(--bg-void); text-align:right; font-size:10px; color:var(--text-tertiary);
@@ -133,8 +158,10 @@
 
   .field-row{ display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
   .field-row label{ font-size:10.5px; color:var(--text-tertiary); letter-spacing:.03em; }
-  .field-row input{ background:var(--bg-raised); border:1px solid var(--border-subtle); color:var(--text-primary); padding:7px 9px; border-radius:4px; font-size:12.5px; }
-  .field-row input:focus{ outline:none; border-color:var(--accent-gold-dim); }
+  .field-row input, .field-row textarea{ background:var(--bg-raised); border:1px solid var(--border-subtle); color:var(--text-primary); padding:7px 9px; border-radius:4px; font-size:12.5px; font-family:var(--font-mono); resize:vertical; }
+  .field-row input:focus, .field-row textarea:focus{ outline:none; border-color:var(--accent-gold-dim); }
+  .field-row-checkbox label{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary); cursor:pointer; }
+  .field-row-checkbox input{ width:auto; accent-color:var(--accent-gold); }
   .btn-solid{ background:var(--accent-gold); color:#15130a; border:none; padding:8px 14px; border-radius:var(--radius); font-weight:700; font-size:12px; width:100%; margin-top:4px; }
   .btn-solid:hover{ background:#d9b94c; }
   .btn-outline{ background:transparent; border:1px solid var(--border-strong); color:var(--text-primary); padding:8px 14px; border-radius:var(--radius); font-weight:700; font-size:12px; width:100%; }
@@ -174,6 +201,7 @@
     </div>
     <input id="search-input" type="text" placeholder="Cari ticker / nama / alamat token…">
     <div id="network-status"><span class="status-dot dot-pending"></span><span class="status-label">Menghubungkan…</span></div>
+    <div id="live-status" class="live-status-pill"><span class="status-dot dot-pending"></span><span>Menghubungkan…</span></div>
     <div class="header-actions">
       <button class="btn-ghost" id="watchlist-toggle-btn">☆ Semua Token</button>
       <button class="btn-ghost" id="open-settings-btn">⚙ Settings</button>
@@ -181,6 +209,11 @@
   </header>
 
   <nav class="preset-bar">
+    <div class="view-toggle">
+      <button class="view-chip active" data-view="live">🔴 LIVE FEED</button>
+      <button class="view-chip" data-view="grid">▦ GRID TERFILTER</button>
+    </div>
+    <span class="preset-bar-divider"></span>
     <button class="preset-chip active" data-preset="jackpot_confluence">JACKPOT CONFLUENCE</button>
     <button class="preset-chip" data-preset="fresh_launch">FRESH LAUNCH / GRADUATION</button>
     <button class="preset-chip" data-preset="volume_surge">VOLUME &amp; BUY SURGE</button>
@@ -188,7 +221,8 @@
   </nav>
 
   <main>
-    <div id="token-grid"></div>
+    <div id="live-feed"></div>
+    <div id="token-grid" hidden></div>
   </main>
 
   <aside id="detail-drawer" hidden>
@@ -237,9 +271,19 @@
       <div class="field-row"><label>GoPlus API Key (opsional)</label><input id="setting-goplusApiKey" type="text"></div>
       <div class="field-row"><label>Helius API Key (opsional, cadangan RPC Solana)</label><input id="setting-heliusApiKey" type="text"></div>
       <div class="field-row"><label>Birdeye API Key (opsional, trending-feed diperkaya)</label><input id="setting-birdeyeApiKey" type="text"></div>
+      <p class="modal-hint" style="margin-top:14px;">Live feed Robinhood Chain (Pons/pools.trade/dll via Bitquery) butuh API
+        token sendiri — belum teruji live, query bisa kamu timpa setelah diverifikasi di Bitquery IDE (docs.bitquery.io).</p>
+      <div class="field-row"><label>Bitquery API Key (opsional, live feed Robinhood Chain)</label><input id="setting-bitqueryApiKey" type="text"></div>
+      <div class="field-row"><label>Bitquery GraphQL Subscription Query</label><textarea id="setting-bitqueryQuery" rows="6"></textarea></div>
       <div class="field-row"><label>Ambang skor alert watchlist (0-100)</label><input id="setting-alertScoreThreshold" type="number"></div>
       <div class="field-row"><label>Ambang kelipatan lonjakan volume untuk alert</label><input id="setting-alertVolumeSurgeMultiplier" type="number"></div>
       <div class="field-row"><label>Interval refresh (detik)</label><input id="setting-refreshIntervalSec" type="number"></div>
+      <div class="field-row field-row-checkbox">
+        <label><input id="setting-desktopNotifications" type="checkbox"> Aktifkan notifikasi desktop untuk alert watchlist</label>
+      </div>
+      <button class="btn-outline" id="request-notify-permission-btn" type="button">Minta Izin Notifikasi Desktop</button>
+      <p class="modal-hint">Notifikasi desktop tetap butuh tab ini terbuka (boleh di tab/jendela lain) — bukan push saat
+        browser benar-benar ditutup, karena itu butuh server/push-infrastructure di luar lingkup satu file HTML statis.</p>
       <div class="modal-actions">
         <button class="btn-outline" id="settings-close-btn">Batal</button>
         <button class="btn-solid" id="settings-save-btn">Simpan</button>
@@ -313,6 +357,24 @@ const CHAINS = {
   },
 };
 
+const PUMPPORTAL_WS_URL = 'wss://pumpportal.fun/api/data';
+const BITQUERY_WS_URL = 'wss://streaming.bitquery.io/graphql';
+// Query default — lihat catatan jujur di BitqueryFeed di bawah: field/filter ini
+// BELUM diverifikasi lewat panggilan live (sandbox tanpa akses jaringan saat
+// development). Disusun dari dokumentasi publik Bitquery untuk cube Events di
+// jaringan EVM "robinhood". Uji dulu sebagai `query` biasa di Bitquery IDE
+// (docs.bitquery.io) sebelum dipakai sebagai `subscription` — field ini bisa
+// kamu timpa langsung di Settings tanpa perlu mengedit kode.
+const BITQUERY_DEFAULT_QUERY = `subscription {
+  EVM(network: robinhood) {
+    Events(where: {LogHeader: {Topics: {includes: "PoolCreated"}}}) {
+      Block { Time }
+      Transaction { Hash }
+      Log { SmartContract }
+    }
+  }
+}`;
+
 const DEFAULT_SETTINGS = {
   solanaRpc: SOLANA_RPC_DEFAULT,
   robinhoodRpc: ROBINHOOD_RPC_DEFAULT,
@@ -322,9 +384,12 @@ const DEFAULT_SETTINGS = {
   goplusApiKey: '',
   heliusApiKey: '',
   birdeyeApiKey: '',
+  bitqueryApiKey: '',
+  bitqueryQuery: BITQUERY_DEFAULT_QUERY,
   alertScoreThreshold: 75,
   alertVolumeSurgeMultiplier: 3,
   refreshIntervalSec: 25,
+  desktopNotifications: false,
 };
 
 // ============================================================================
@@ -383,6 +448,7 @@ const Store = (() => {
   let state = {
     activeChain: 'solana',
     activePreset: 'jackpot_confluence',
+    viewMode: 'live', // 'live' (firehose) | 'grid' (tabel preset-filtered)
     searchQuery: '',
     watchlistOnly: false,
     capital: 1000,
@@ -583,6 +649,136 @@ const BirdeyeAdapter = (() => {
     return res.json();
   }
   return { trending };
+})();
+
+// ============================================================================
+// PUMPPORTAL FEED — firehose real-time "token baru dibuat" di pump.fun (Solana)
+// Ini sumber dari permintaan "realtime meme yang muncul banyak kayak di pump.fun":
+// wss://pumpportal.fun/api/data adalah WebSocket publik, GRATIS, TANPA API KEY,
+// dikonfirmasi lewat beberapa sumber independen (lihat README.md). Method yang
+// dipakai di sini (`subscribeNewToken`) terkonfirmasi; field detail tiap event
+// (mint/name/symbol/creator/initial buy/market cap) diambil defensif karena
+// belum diuji lewat koneksi live di sandbox ini (tidak ada akses jaringan saat
+// development) — field yang hilang di-fallback aman, TIDAK membuat UI crash.
+// ============================================================================
+const PumpPortalFeed = (() => {
+  let socket = null;
+  let status = 'idle'; // idle | connecting | open | closed | error | unsupported
+  let reconnectAttempts = 0;
+  let reconnectTimer = null;
+
+  // --- FUNGSI MURNI: normalisasi satu event mentah PumpPortal ---
+  function normalizeNewTokenEvent(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.txType !== undefined && raw.txType !== 'create') return null;
+    const mint = raw.mint || raw.mintAddress || null;
+    if (!mint) return null;
+    return {
+      mint,
+      name: raw.name || '?',
+      symbol: raw.symbol || '?',
+      creator: raw.traderPublicKey || raw.creator || null,
+      initialBuySol: Number(raw.solAmount ?? raw.initialBuy ?? 0),
+      marketCapSol: raw.marketCapSol !== undefined && raw.marketCapSol !== null ? Number(raw.marketCapSol) : null,
+      uri: raw.uri || raw.metadataUri || null,
+      receivedAt: Date.now(),
+    };
+  }
+
+  function connect(onEvent, onStatusChange) {
+    if (typeof WebSocket === 'undefined') { status = 'unsupported'; onStatusChange?.(status); return; }
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+    status = 'connecting'; onStatusChange?.(status);
+    try { socket = new WebSocket(PUMPPORTAL_WS_URL); }
+    catch (e) { status = 'error'; onStatusChange?.(status, e.message); return; }
+
+    socket.addEventListener('open', () => {
+      status = 'open'; reconnectAttempts = 0; onStatusChange?.(status);
+      try { socket.send(JSON.stringify({ method: 'subscribeNewToken' })); }
+      catch (e) { console.warn('[PumpPortal] gagal mengirim subscribeNewToken', e); }
+    });
+    socket.addEventListener('message', (ev) => {
+      let data; try { data = JSON.parse(ev.data); } catch { return; }
+      const normalized = normalizeNewTokenEvent(data);
+      if (normalized) onEvent(normalized);
+    });
+    socket.addEventListener('close', () => { status = 'closed'; onStatusChange?.(status); scheduleReconnect(onEvent, onStatusChange); });
+    socket.addEventListener('error', () => { status = 'error'; onStatusChange?.(status); });
+  }
+
+  function scheduleReconnect(onEvent, onStatusChange) {
+    clearTimeout(reconnectTimer);
+    reconnectAttempts += 1;
+    const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(reconnectAttempts, 5)));
+    reconnectTimer = setTimeout(() => connect(onEvent, onStatusChange), delay);
+  }
+
+  function disconnect() { clearTimeout(reconnectTimer); if (socket) { try { socket.close(); } catch {} socket = null; } status = 'idle'; }
+  function getStatus() { return status; }
+
+  return { connect, disconnect, getStatus, normalizeNewTokenEvent };
+})();
+
+// ============================================================================
+// BITQUERY FEED — OPSIONAL, real-time multi-launchpad untuk Robinhood Chain
+// (Pons, pools.trade, hood.fun, dll via cube Events/Transfers Bitquery).
+// BERBEDA dari PumpPortal: Bitquery BUTUH API token berbayar/akun (bukan gratis
+// tanpa batas). Mekanisme koneksinya SUDAH dikonfirmasi dari dokumentasi resmi
+// (endpoint, subprotocol graphql-ws, handshake connection_init, token lewat URL
+// query param karena WebSocket browser tidak bisa kirim header custom) — tapi
+// ISI query GraphQL default di bawah BELUM diverifikasi lewat panggilan live.
+// Bitquery sendiri menyarankan uji query sebagai `query` biasa di IDE mereka
+// dulu sebelum dipakai sebagai `subscription`. Makanya query ini dibuat BISA
+// DIGANTI user di Settings tanpa perlu edit kode.
+// ============================================================================
+const BitqueryFeed = (() => {
+  let socket = null;
+  let status = 'idle'; // idle | connecting | open | closed | error | unsupported | no_key
+
+  // --- FUNGSI MURNI: ekstraksi array event dari payload GraphQL (bentuk fleksibel) ---
+  function normalizePayload(payload) {
+    const events = Util.pick(payload, ['data.EVM.Events', 'data.EVM.Transfers'], null);
+    if (!Array.isArray(events) || !events.length) return [];
+    return events.map((e) => ({
+      txHash: Util.pick(e, ['Transaction.Hash'], null),
+      time: Util.pick(e, ['Block.Time'], null),
+      contract: Util.pick(e, ['Log.SmartContract', 'Log.SignatureHash'], null),
+      raw: e,
+    })).filter((e) => e.txHash || e.contract);
+  }
+
+  function connect(apiKey, query, onEvents, onStatusChange) {
+    if (typeof WebSocket === 'undefined') { status = 'unsupported'; onStatusChange?.(status); return; }
+    if (!apiKey) { status = 'no_key'; onStatusChange?.(status); return; }
+    status = 'connecting'; onStatusChange?.(status);
+    try { socket = new WebSocket(`${BITQUERY_WS_URL}?token=${encodeURIComponent(apiKey)}`, ['graphql-ws']); }
+    catch (e) { status = 'error'; onStatusChange?.(status, e.message); return; }
+
+    socket.addEventListener('open', () => {
+      try { socket.send(JSON.stringify({ type: 'connection_init' })); }
+      catch (e) { console.warn('[Bitquery] gagal connection_init', e); }
+    });
+    socket.addEventListener('message', (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+      if (msg.type === 'connection_ack') {
+        status = 'open'; onStatusChange?.(status);
+        try { socket.send(JSON.stringify({ id: '1', type: 'start', payload: { query: query || BITQUERY_DEFAULT_QUERY } })); }
+        catch (e) { console.warn('[Bitquery] gagal mengirim subscription', e); }
+      } else if (msg.type === 'data' || msg.type === 'next') {
+        const events = normalizePayload(msg.payload);
+        if (events.length) onEvents(events);
+      } else if (msg.type === 'error' || msg.type === 'connection_error') {
+        status = 'error'; onStatusChange?.(status, JSON.stringify(msg.payload || msg));
+      }
+    });
+    socket.addEventListener('close', () => { status = 'closed'; onStatusChange?.(status); });
+    socket.addEventListener('error', () => { status = 'error'; onStatusChange?.(status); });
+  }
+
+  function disconnect() { if (socket) { try { socket.close(); } catch {} socket = null; } status = 'idle'; }
+  function getStatus() { return status; }
+
+  return { connect, disconnect, getStatus, normalizePayload };
 })();
 
 // ============================================================================
@@ -997,6 +1193,72 @@ const PresetFilters = (() => {
 })();
 
 // ============================================================================
+// PRICE HISTORY — buffer rolling in-memory per pair, dipakai untuk sparkline.
+// JUJUR: DexScreener versi gratis TIDAK punya endpoint candle/OHLC/historical
+// (dikonfirmasi lewat dokumentasi pihak ketiga, lihat README). Jadi histori di
+// sini dibangun live selama sesi berjalan (setiap refresh/polling menambah satu
+// titik), BUKAN histori sejak token dibuat. Chart akan "kosong di awal, terisi
+// seiring waktu" — ini dikomunikasikan di UI, bukan diam-diam dianggap lengkap.
+// ============================================================================
+const PriceHistory = (() => {
+  const MAX_POINTS = 60;
+  const store = new Map(); // key: `${chain}:${pairAddress}` -> [{t, price, score}]
+
+  function push(chain, pairAddress, price, score) {
+    const key = `${chain}:${pairAddress}`;
+    const arr = store.get(key) || [];
+    const last = arr[arr.length - 1];
+    if (last && Date.now() - last.t < 4000) return arr; // throttle: jangan tambah titik < 4 detik
+    const next = [...arr, { t: Date.now(), price, score }].slice(-MAX_POINTS);
+    store.set(key, next);
+    return next;
+  }
+  function get(chain, pairAddress) { return store.get(`${chain}:${pairAddress}`) || []; }
+  function clear() { store.clear(); }
+
+  // --- FUNGSI MURNI: ubah array titik jadi path SVG polyline yang di-normalisasi ---
+  function toSparklinePoints(points, width = 100, height = 28) {
+    if (!points || points.length < 2) return null;
+    const prices = points.map((p) => p.price).filter((p) => typeof p === 'number' && !Number.isNaN(p));
+    if (prices.length < 2) return null;
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const range = max - min || 1;
+    const stepX = width / (points.length - 1);
+    return points.map((p, i) => {
+      const x = (i * stepX).toFixed(2);
+      const y = (height - ((p.price - min) / range) * height).toFixed(2);
+      return `${x},${y}`;
+    }).join(' ');
+  }
+
+  return { push, get, clear, toSparklinePoints, MAX_POINTS };
+})();
+
+// ============================================================================
+// NOTIFICATIONS — desktop notification nyata (Notification API) untuk alert
+// watchlist, sebagai pelengkap toast in-app. JUJUR: ini TETAP butuh tab/browser
+// dalam keadaan terbuka (boleh di tab lain/minimized) — bukan push lewat server
+// saat browser benar-benar ditutup, karena itu butuh infrastruktur backend/
+// service-worker-push yang di luar lingkup satu file HTML statis tanpa server.
+// ============================================================================
+const DesktopNotify = (() => {
+  function isSupported() { return typeof Notification !== 'undefined'; }
+  function permission() { return isSupported() ? Notification.permission : 'unsupported'; }
+  async function requestPermission() {
+    if (!isSupported()) return 'unsupported';
+    try { return await Notification.requestPermission(); }
+    catch (e) { return 'denied'; }
+  }
+  function fire(title, body) {
+    if (!isSupported() || Notification.permission !== 'granted') return false;
+    try { new Notification(title, { body, icon: undefined }); return true; }
+    catch (e) { console.warn('[DesktopNotify] gagal menampilkan notifikasi', e); return false; }
+  }
+  return { isSupported, permission, requestPermission, fire };
+})();
+
+// ============================================================================
 // NETWORK STATUS — latency/health check RPC (dipakai untuk indikator di header)
 // ============================================================================
 const NetworkStatus = (() => {
@@ -1074,25 +1336,49 @@ const UI = (() => {
     container.appendChild(el('div', { class: 'loading-state' }, [el('div', { class: 'spinner' }), el('div', {}, message)]));
   }
 
+  function sparklineSvg(points, posColor) {
+    const svgPoints = PriceHistory.toSparklinePoints(points, 64, 22);
+    if (!svgPoints) {
+      const span = el('span', { class: 'spark-empty' }, '···');
+      return span;
+    }
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 64 22');
+    svg.setAttribute('class', 'sparkline');
+    const poly = document.createElementNS(ns, 'polyline');
+    poly.setAttribute('points', svgPoints);
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', posColor ? 'var(--pos)' : 'var(--neg)');
+    poly.setAttribute('stroke-width', '1.5');
+    poly.setAttribute('stroke-linejoin', 'round');
+    poly.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(poly);
+    return svg;
+  }
+
   function renderGrid(container, rows, chain, handlers) {
     container.innerHTML = '';
     if (!rows.length) return renderEmpty(container, 'Tidak ada token yang cocok dengan filter saat ini.');
 
     const table = el('table', { class: 'data-grid' });
     const thead = el('thead', {}, el('tr', {}, [
-      'TOKEN', 'HARGA', '5M', '1H', '6H', '24H', 'VOL 5M', 'LIKUIDITAS', 'BUY/SELL 5M', 'SKOR', '',
+      'TOKEN', 'HARGA', 'TREN SESI', '5M', '1H', '6H', '24H', 'VOL 5M', 'LIKUIDITAS', 'BUY/SELL 5M', 'SKOR', '',
     ].map((h) => el('th', {}, h))));
     table.appendChild(thead);
 
     const tbody = el('tbody');
     rows.forEach(({ pair, score, security }) => {
       const m5 = pair.txns.m5;
+      const history = PriceHistory.get(chain, pair.pairAddress);
+      const trendUp = history.length >= 2 ? history[history.length - 1].price >= history[0].price : (pair.priceChange.h1 >= 0);
       const tr = el('tr', { class: 'grid-row', tabindex: '0' }, [
         el('td', { class: 'cell-token' }, [
           el('div', { class: 'token-symbol' }, pair.baseToken.symbol),
           el('div', { class: 'token-sub' }, `${Util.ageLabel(pair.pairCreatedAt)} · ${pair.dexId || '?'}`),
         ]),
         el('td', { class: 'cell-num' }, pair.priceUsd !== null ? `$${Util.fmtUsd(pair.priceUsd, { decimals: 6 })}` : '—'),
+        el('td', { class: 'cell-spark' }, sparklineSvg(history, trendUp)),
         el('td', { class: `cell-num ${pair.priceChange.m5 >= 0 ? 'pos' : 'neg'}` }, Util.fmtPct(pair.priceChange.m5)),
         el('td', { class: `cell-num ${pair.priceChange.h1 >= 0 ? 'pos' : 'neg'}` }, Util.fmtPct(pair.priceChange.h1)),
         el('td', { class: `cell-num ${pair.priceChange.h6 >= 0 ? 'pos' : 'neg'}` }, Util.fmtPct(pair.priceChange.h6)),
@@ -1108,6 +1394,47 @@ const UI = (() => {
     });
     table.appendChild(tbody);
     container.appendChild(table);
+  }
+
+  function liveStatusLabel(status) {
+    return {
+      idle: 'Tidak aktif', connecting: 'Menghubungkan…', open: 'LIVE', closed: 'Terputus — mencoba lagi…',
+      error: 'Error koneksi', unsupported: 'Browser tidak mendukung WebSocket', no_key: 'Butuh API key (Settings)',
+    }[status] || status;
+  }
+
+  function renderLiveStatus(container, status) {
+    container.innerHTML = '';
+    const dotClass = status === 'open' ? 'dot-ok' : (status === 'connecting' ? 'dot-pending' : 'dot-error');
+    container.appendChild(el('span', { class: `status-dot ${dotClass} ${status === 'open' ? 'dot-live' : ''}` }));
+    container.appendChild(el('span', {}, liveStatusLabel(status)));
+  }
+
+  function renderLiveFeed(container, events, chain, handlers) {
+    container.innerHTML = '';
+    if (!events.length) {
+      renderEmpty(container, chain === 'solana'
+        ? 'Menunggu token baru dari pump.fun… (muncul otomatis begitu ada yang launch)'
+        : 'Live feed Robinhood Chain butuh Bitquery API key di Settings — atau pindah ke tab GRID untuk data via polling.');
+      return;
+    }
+    const list = el('div', { class: 'live-feed-list' });
+    events.forEach((e) => {
+      const card = el('div', { class: 'live-card' }, [
+        el('div', { class: 'live-card-main' }, [
+          el('span', { class: 'live-card-symbol' }, e.symbol),
+          el('span', { class: 'live-card-name' }, e.name),
+        ]),
+        el('div', { class: 'live-card-meta' }, [
+          e.initialBuySol ? el('span', {}, `Initial buy: ${e.initialBuySol.toFixed(3)} SOL`) : null,
+          e.marketCapSol !== null ? el('span', {}, `MCap: ${e.marketCapSol.toFixed(1)} SOL`) : null,
+          el('span', { class: 'live-card-age' }, Util.ageLabel(e.receivedAt)),
+        ].filter(Boolean)),
+        el('button', { class: 'btn-icon', onclick: () => handlers.onAnalyze(e) }, 'Analisis →'),
+      ]);
+      list.appendChild(card);
+    });
+    container.appendChild(list);
   }
 
   function renderSecurityChecklist(container, security, chainKey) {
@@ -1168,7 +1495,74 @@ const UI = (() => {
 // ============================================================================
 const App = (() => {
   let rowsCache = { solana: [], robinhood: [] };
+  let liveFeedEvents = { solana: [], robinhood: [] };
+  const MAX_LIVE_EVENTS = 150;
   let refreshTimer = null;
+
+  // ---- LIVE FEED (realtime firehose) ----
+  function onLiveStatusChange(chainKey, status, detail) {
+    if (Store.get().activeChain !== chainKey) return;
+    const el = document.getElementById('live-status');
+    if (el) UI.renderLiveStatus(el, status);
+    if (status === 'error' && detail) console.warn(`[LiveFeed:${chainKey}]`, detail);
+  }
+
+  function onLiveTokenEvent(chainKey, normalizedEvent) {
+    liveFeedEvents[chainKey] = [normalizedEvent, ...liveFeedEvents[chainKey]].slice(0, MAX_LIVE_EVENTS);
+    if (Store.get().activeChain === chainKey && Store.get().viewMode === 'live') renderActiveLiveFeed();
+  }
+
+  function connectLiveFeedForChain(chainKey) {
+    const state = Store.get();
+    if (chainKey === 'solana') {
+      PumpPortalFeed.connect(
+        (evt) => onLiveTokenEvent('solana', evt),
+        (status, detail) => onLiveStatusChange('solana', status, detail)
+      );
+    } else {
+      BitqueryFeed.connect(
+        state.settings.bitqueryApiKey,
+        state.settings.bitqueryQuery,
+        (events) => onLiveTokenEvent('robinhood', events.map((e) => ({
+          mint: e.contract, name: e.contract ? `Kontrak ${e.contract.slice(0, 8)}…` : '?', symbol: '?',
+          creator: null, initialBuySol: 0, marketCapSol: null, receivedAt: Date.now(), txHash: e.txHash,
+        }))),
+        (status, detail) => onLiveStatusChange('robinhood', status, detail)
+      );
+    }
+  }
+
+  function disconnectAllLiveFeeds() { PumpPortalFeed.disconnect(); BitqueryFeed.disconnect(); }
+
+  async function onAnalyzeLiveEvent(liveEvent, chainKey, attempt = 0) {
+    UI.toast(`Mencari data pasar untuk ${liveEvent.symbol}…`, 'info');
+    try {
+      const pairs = await DexScreenerAdapter.tokenPairs(CHAINS[chainKey].dexscreenerId, liveEvent.mint);
+      if (!pairs.length) {
+        if (attempt < 3) { setTimeout(() => onAnalyzeLiveEvent(liveEvent, chainKey, attempt + 1), 3000); return; }
+        UI.toast(`${liveEvent.symbol} belum terindeks DexScreener (token sangat baru) — coba lagi sesaat lagi.`, 'alert');
+        return;
+      }
+      const pair = pairs.reduce((best, p) => (p.liquidity.usd > (best?.liquidity.usd || 0) ? p : best), null);
+      const row = { pair, security: null, score: ScoringEngine.computeScore(pair, null) };
+      const idx = rowsCache[chainKey].findIndex((r) => r.pair.pairAddress === pair.pairAddress);
+      if (idx >= 0) rowsCache[chainKey][idx] = row; else rowsCache[chainKey] = [row, ...rowsCache[chainKey]];
+      await enrichSecurityForVisible([row], chainKey);
+      openDetailDrawer(pair);
+    } catch (e) {
+      UI.toast(`Gagal mengambil data ${liveEvent.symbol}: ${e.message}`, 'alert');
+    }
+  }
+
+  function renderActiveLiveFeed() {
+    const state = Store.get();
+    const chainKey = state.activeChain;
+    const container = document.getElementById('live-feed');
+    if (!container) return;
+    UI.renderLiveFeed(container, liveFeedEvents[chainKey], chainKey, {
+      onAnalyze: (evt) => onAnalyzeLiveEvent(evt, chainKey),
+    });
+  }
 
   async function buildRowsForChain(chainKey) {
     const chain = CHAINS[chainKey];
@@ -1230,7 +1624,9 @@ const App = (() => {
     rows.forEach(({ pair, score }) => {
       if (!watchPairAddrs.has(pair.pairAddress)) return;
       if (score && score.score >= state.settings.alertScoreThreshold) {
-        UI.toast(`⚡ ${pair.baseToken.symbol} skor ${score.score} melewati ambang alert (${state.settings.alertScoreThreshold})`, 'alert');
+        const msg = `${pair.baseToken.symbol} skor ${score.score} melewati ambang alert (${state.settings.alertScoreThreshold})`;
+        UI.toast(`⚡ ${msg}`, 'alert');
+        if (state.settings.desktopNotifications) DesktopNotify.fire('SOLAHOOD — Alert Watchlist', msg);
         Store.pushAlert({ chain: chainKey, pairAddress: pair.pairAddress, symbol: pair.baseToken.symbol, reason: `Skor ${score.score} >= ${state.settings.alertScoreThreshold}` });
       }
     });
@@ -1245,6 +1641,7 @@ const App = (() => {
       let rows = await buildRowsForChain(chainKey);
       rows = await enrichSecurityForVisible(rows, chainKey);
       rowsCache[chainKey] = rows;
+      rows.forEach((r) => { if (r.pair.priceUsd !== null) PriceHistory.push(chainKey, r.pair.pairAddress, r.pair.priceUsd, r.score?.score); });
       checkAlerts(rows, chainKey);
       renderActiveGrid();
       updateNetworkStatus(chainKey);
@@ -1258,6 +1655,12 @@ const App = (() => {
     const state = Store.get();
     const chainKey = state.activeChain;
     const gridEl = document.getElementById('token-grid');
+    const liveEl = document.getElementById('live-feed');
+    const isLive = state.viewMode === 'live';
+    if (gridEl) gridEl.hidden = isLive;
+    if (liveEl) liveEl.hidden = !isLive;
+    if (isLive) { renderActiveLiveFeed(); return; }
+    if (!gridEl) return;
     let filtered = PresetFilters.apply(state.activePreset, rowsCache[chainKey]);
     if (state.watchlistOnly) {
       const watchedAddrs = new Set(state.watchlist.filter((w) => w.chain === chainKey).map((w) => w.pairAddress));
@@ -1356,10 +1759,24 @@ const App = (() => {
     document.querySelectorAll('[data-chain-switch]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const chainKey = btn.getAttribute('data-chain-switch');
+        if (Store.get().activeChain === chainKey) return;
         Store.set({ activeChain: chainKey });
         document.querySelectorAll('[data-chain-switch]').forEach((b) => b.classList.toggle('active', b === btn));
         document.body.setAttribute('data-active-chain', chainKey);
-        if (!rowsCache[chainKey].length) refreshActiveChain(); else { renderActiveGrid(); updateNetworkStatus(chainKey); }
+        disconnectAllLiveFeeds();
+        connectLiveFeedForChain(chainKey);
+        renderActiveGrid();
+        if (!rowsCache[chainKey].length) refreshActiveChain(); else updateNetworkStatus(chainKey);
+      });
+    });
+  }
+
+  function wireViewToggle() {
+    document.querySelectorAll('[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        Store.set({ viewMode: btn.getAttribute('data-view') });
+        document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderActiveGrid();
       });
     });
   }
@@ -1394,28 +1811,54 @@ const App = (() => {
     input.addEventListener('input', run);
   }
 
+  function readSettingField(field) {
+    if (field.type === 'checkbox') return field.checked;
+    if (field.type === 'number') return Number(field.value);
+    return field.value;
+  }
+  function writeSettingField(field, value) {
+    if (field.type === 'checkbox') field.checked = !!value;
+    else field.value = value;
+  }
+
   function wireSettingsModal() {
     const openBtn = document.getElementById('open-settings-btn');
     const modal = document.getElementById('settings-modal');
     const closeBtn = document.getElementById('settings-close-btn');
     const saveBtn = document.getElementById('settings-save-btn');
+    const notifyPermBtn = document.getElementById('request-notify-permission-btn');
     openBtn.addEventListener('click', () => {
       const s = Store.get().settings;
       Object.keys(DEFAULT_SETTINGS).forEach((key) => {
         const field = document.getElementById(`setting-${key}`);
-        if (field) field.value = s[key];
+        if (field) writeSettingField(field, s[key]);
       });
+      if (notifyPermBtn) {
+        const perm = DesktopNotify.permission();
+        notifyPermBtn.textContent = perm === 'granted' ? '✓ Izin notifikasi aktif' : 'Minta Izin Notifikasi Desktop';
+        notifyPermBtn.disabled = perm === 'granted' || !DesktopNotify.isSupported();
+      }
       modal.hidden = false;
     });
     closeBtn.addEventListener('click', () => { modal.hidden = true; });
+    if (notifyPermBtn) {
+      notifyPermBtn.addEventListener('click', async () => {
+        const result = await DesktopNotify.requestPermission();
+        UI.toast(result === 'granted' ? 'Izin notifikasi diberikan.' : 'Izin notifikasi ditolak/tidak didukung browser ini.', result === 'granted' ? 'info' : 'alert');
+        notifyPermBtn.textContent = result === 'granted' ? '✓ Izin notifikasi aktif' : 'Minta Izin Notifikasi Desktop';
+        notifyPermBtn.disabled = result === 'granted';
+      });
+    }
     saveBtn.addEventListener('click', () => {
       Object.keys(DEFAULT_SETTINGS).forEach((key) => {
         const field = document.getElementById(`setting-${key}`);
-        if (field) Store.setSetting(key, field.type === 'number' ? Number(field.value) : field.value);
+        if (field) Store.setSetting(key, readSettingField(field));
       });
       modal.hidden = true;
       UI.toast('Pengaturan tersimpan.', 'info');
       rowsCache = { solana: [], robinhood: [] };
+      disconnectAllLiveFeeds();
+      connectLiveFeedForChain(Store.get().activeChain);
       refreshActiveChain();
     });
   }
@@ -1438,18 +1881,21 @@ const App = (() => {
 
   function init() {
     Store.load();
-    document.body.setAttribute('data-active-chain', Store.get().activeChain);
+    const initialChain = Store.get().activeChain;
+    document.body.setAttribute('data-active-chain', initialChain);
     wireChainSwitcher();
+    wireViewToggle();
     wirePresetBar();
     wireSearch();
     wireSettingsModal();
     wireDrawerClose();
     wireWatchlistToggle();
+    connectLiveFeedForChain(initialChain);
     refreshActiveChain();
     refreshTimer = setInterval(refreshActiveChain, (Store.get().settings.refreshIntervalSec || 25) * 1000);
   }
 
-  function stop() { if (refreshTimer) clearInterval(refreshTimer); }
+  function stop() { if (refreshTimer) clearInterval(refreshTimer); disconnectAllLiveFeeds(); }
 
   return { init, stop, refreshActiveChain, buildRowsForChain, enrichSecurityForVisible, checkAlerts };
 })();
@@ -1472,7 +1918,8 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     Util, Store, DexScreenerAdapter, BirdeyeAdapter, SolanaSecurity, EvmSecurity,
     ExecutionSimulator, ScoringEngine, RiskCalculator, PresetFilters, NetworkStatus,
-    CHAINS, DEFAULT_SETTINGS, ROBINHOOD_CHAIN_ID, SOL_MINT,
+    PumpPortalFeed, BitqueryFeed, PriceHistory, DesktopNotify,
+    CHAINS, DEFAULT_SETTINGS, ROBINHOOD_CHAIN_ID, SOL_MINT, BITQUERY_DEFAULT_QUERY,
   };
 }
   </script>
